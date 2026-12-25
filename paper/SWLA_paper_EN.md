@@ -6,7 +6,7 @@ Submission track: Computational Social Science / Human-Computer Interaction / La
 
 **Abstract**
 
-> The Generative Agents study (Park et al., 2023) deployed 25 LLMs in equal-weight fashion within a virtual community, successfully reproducing social emergence behaviors such as information diffusion and social stratification. However, this equal-weight assumption contradicts a fundamental fact confirmed by half a century of social psychology research: interpersonal influence in social networks is extremely unevenly distributed. This paper proposes the Social-Ring-Weighted LLM Agent framework (SWLA), based on Dunbar’s social brain hypothesis (1992) and Tamarit et al.’s (2018) cognitive resource constraint model. As a testable hypothesis, SWLA allocates computational resources by ring layer index n with ratio C~n~ ∝ 1/3^(n−1)^, a compute differential of up to 27× between core and outer rings. The framework realizes gradient deployment of computational resources through a four-layer architecture (full-parameter LLM, compressed-memory model, rule engine, statistical sampling), and builds on related work in household energy LLM simulation (Chetty et al., 2025) and computational models of social relationships (Sutcliffe & Wang, 2012). The ratio itself has not yet been tested experimentally. This paper also argues that in the era of ubiquitous personality labeling, LLMs already function as personality inference tools, providing a low-cost initialization path for core-layer digital humans in SWLA.
+> The Generative Agents study (Park et al., 2023) deployed 25 LLMs in equal-weight fashion within a virtual community, successfully reproducing social emergence behaviors such as information diffusion and social stratification. However, this equal-weight assumption contradicts a fundamental fact confirmed by half a century of social psychology research: interpersonal influence in social networks is extremely unevenly distributed. This paper proposes the Social-Ring-Weighted LLM Agent framework (SWLA), based on Dunbar’s social brain hypothesis (1992) and Tamarit et al.’s (2018) cognitive resource constraint model. As a testable hypothesis, SWLA allocates computational resources by ring layer index n with ratio C~n~ ∝ 1/3^(n−1)^, a compute differential of up to 27× between core and outer rings. The framework realizes gradient deployment of computational resources through a four-layer architecture (full-parameter LLM, compressed-memory model, rule engine, statistical sampling), and builds on related work in household energy LLM simulation (Chetty et al., 2025) and computational models of social relationships (Sutcliffe & Wang, 2012). In a preliminary test without model calls and with a fixed total budget, the ratio improved memory coverage for the nearest three agents but lowered it over all agents; it has not yet been tested with real models. This paper also argues that in the era of ubiquitous personality labeling, LLMs already function as personality inference tools, providing a low-cost initialization path for core-layer digital humans in SWLA.
 
 > Keywords: Large Language Models; Social Simulation; Dunbar Rings; Generative Agents; Differential Mode of Association; Computational Resource Allocation
 
@@ -233,13 +233,34 @@ The overall performance of SWLA is ultimately constrained by the modeling qualit
 
 ### 8.5 Empirical Validation Gap for the Ring Ratio
 
-The 1/3^(n−1)^ ratio is a hypothesis of this paper. It is not derived by Tamarit et al. (2018), whose factor of 3 refers to circle sizes, and it has not been tested in a controlled experiment. This is the weakest link in the framework.
+The 1/3^(n−1)^ ratio is a hypothesis of this paper. It is not derived by Tamarit et al. (2018), whose factor of 3 refers to circle sizes, and apart from the preliminary test in Section 8.6 it has not been tested with real models. This is the weakest link in the framework.
 
 A fair test would hold the total token budget fixed and compare equal, linear and 1/3^(n−1)^ allocation. It also needs a control that gives the same unequal shares to randomly chosen agents. Without that control, an improvement could come from unequal allocation in general rather than from relationship closeness. Results for inner and outer rings should be reported separately.
 
+Layering itself, with a large model for important agents and rules for the rest, is not new to this paper. Mou et al. (2024) already split simulated social-media users into core users driven by LLMs and ordinary users driven by conventional agent-based models.^15^ What this paper proposes is the allocation ratio and a way to test it.
+
+### 8.6 Preliminary Result: A Test Without Model Calls
+
+We ran a first test along these lines in December 2026. The setting is a fictional village of 41 non-player characters, placed in rings of 3, 8 and 30 by closeness to the player, over 200 simulated worlds. Every allocation receives the same total daily budget. Questions such as “Who gave you food on day 5?” are generated from the event log, and we check whether the needed fact reaches the memory available to that character. No language model was called, so the figures are an upper limit on accuracy, not a measure of model performance.
+
+| Allocation | Nearest 3 | All characters |
+|---|---|---|
+| Equal | 59% | 59% |
+| 1/3^(n−1)^ | 100% | 27% |
+| Same shares, recipients chosen at random | 24% | 26% |
+| Floor first, then upgrade | 100% | 68% |
+
+CAP Table 5: Memory coverage at a daily budget of 14,000 units
+
+The result supports only half of the hypothesis. For the nearest three characters, 1/3^(n−1)^ beats equal allocation by 41 percentage points (95% interval 39 to 44). Random recipients show no such gain, so closeness matters, not just inequality. Over all characters, however, it is 32 points worse (31 to 33). Each outer character receives 173 units a day while the cheapest kind of memory costs an estimated 200, so that part of the budget buys nothing. Once the budget reaches 16,000 units, the outer ring crosses this threshold and the rule moves slightly ahead of equal allocation (62% against 59%).
+
+A ratio alone is therefore not enough; the framework also needs a minimum effective allocation per agent. After seeing this result we designed “floor first, then upgrade”: working outwards from the closest agent, give everyone the cheapest memory, then spend what is left on upgrading the closest. It scored higher overall than 1/3^(n−1)^ at all ten budgets tested. It was designed after the fact, and its objective matches the scoring, so it should be read as a new hypothesis. In addition, almost all of the advantage of full memory comes from minor facts about others, such as who fell ill on a given day. For events that involved the character directly, a short digest already covers 99%.
+
+Code and full figures are in the npc_agent folder of https://github.com/Ineedlearn/ThreeKingdomCome. The next step is to repeat the experiment with real models.
+
 ### Future Research Directions
 
-- Design controlled experiments to systematically measure how behavioral fidelity of digital humans changes under different ring compute allocation ratios, in order to validate or revise the applicability of the 1/3^(n−1)^ ratio;
+- Repeat the experiment in Section 8.6 with real models, to systematically measure how behavioral fidelity of digital humans changes under different ring compute allocation ratios, in order to validate or revise the applicability of the 1/3^(n−1)^ ratio;
 
 - Develop a cultural parameterization module that allows adjustment of the inner/outer-ring emotional differentiation coefficient in differential-mode contexts, to improve ecological validity in cross-cultural scenarios;
 
@@ -292,3 +313,5 @@ REF 12. Fei Xiaotong (1948). From the Soil: The Foundations of Chinese Society. 
 REF 13. Bilibili User Video (2024). “Can You Please Stop Talking to Doubao!!!” https://www.bilibili.com/video/BV1bH9FB2EcS/
 
 REF 14. Park, J. S., Zou, C. Q., Shaw, A., et al. (2025). Simulating Human Behavior with AI Agents. Stanford HAI policy brief. Full study: https://arxiv.org/abs/2411.10109. https://hai.stanford.edu/policy/simulating-human-behavior-with-ai-agents
+
+REF 15. Mou, X., Wei, Z., & Huang, X. (2024). Unveiling the Truth and Facilitating Change: Towards Agent-based Large-scale Social Movement Simulation. Findings of ACL 2024. https://arxiv.org/abs/2402.16333

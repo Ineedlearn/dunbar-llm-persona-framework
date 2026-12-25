@@ -5,7 +5,9 @@
 > **Why give the convenience store owner the same compute budget as your partner?**
 > SWLA is a proposal for allocating compute unevenly in LLM-based social simulation, inspired by Dunbar's social brain hypothesis.
 
-**Status: a theoretical proposal. The allocation ratio is a hypothesis and has not been tested.**
+**Status: a theoretical proposal with one preliminary test. No real model has been tested yet.**
+
+In that test (Section 8.6, fixed total budget, no model calls), the 1/3 rule helped the closest agents but lowered memory coverage over all agents from 59% to 27%, because each outer agent's share was too small to buy anything. Code: [ThreeKingdomCome](https://github.com/Ineedlearn/ThreeKingdomCome), folder `npc_agent`.
 
 ## The question
 
@@ -44,7 +46,7 @@ Hold the total token budget fixed and compare equal, linear and 1/3^(n-1) alloca
 
 ## Limitations
 
-- The ratio is untested, and real circles vary between people.
+- The ratio has only a preliminary test without model calls, and real circles vary between people.
 - Mapping someone's social circle needs interviews or authorized communication data.
 - LLMs lean towards English-language and Western norms.
 - LLM social simulation does not replace real surveys.
